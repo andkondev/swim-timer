@@ -1322,6 +1322,24 @@ body.pseudo-fullscreen-lock {
   background: #b94238;
 }
 
+.set-btn-overlay.left.mark-nudged {
+  animation: nudge-mark-right 420ms cubic-bezier(0.2, 0.82, 0.3, 1);
+}
+
+.set-btn-overlay.right.mark-nudged {
+  animation: nudge-mark-left 420ms cubic-bezier(0.2, 0.82, 0.3, 1);
+}
+
+@keyframes nudge-mark-right {
+  0%, 100% { transform: translateX(0); }
+  45% { transform: translateX(20px); }
+}
+
+@keyframes nudge-mark-left {
+  0%, 100% { transform: translateX(0); }
+  45% { transform: translateX(-20px); }
+}
+
   </style>
 </head>
 <body class="draft draft-race draft-race-overlay">
@@ -2113,13 +2131,26 @@ document.addEventListener('keydown', (e) => {
 });
 
 // Set start/end times - immediately populate calculator
+function nudgeMarkButton(button) {
+    window.clearTimeout(button.markNudgeTimeout);
+    button.classList.remove('mark-nudged');
+    void button.offsetWidth; // Restart the nudge for repeated marks.
+    button.classList.add('mark-nudged');
+
+    button.markNudgeTimeout = window.setTimeout(() => {
+        button.classList.remove('mark-nudged');
+    }, 450);
+}
+
 setStartBtn.addEventListener('click', () => {
     document.getElementById('start').value = formatTimeThousandths(video.currentTime);
+    nudgeMarkButton(setStartBtn);
     calculate();
 });
 
 setEndBtn.addEventListener('click', () => {
     document.getElementById('end').value = formatTimeThousandths(video.currentTime);
+    nudgeMarkButton(setEndBtn);
     calculate();
 });
 
